@@ -33,6 +33,10 @@ cargo run --release   # 開啟 http://127.0.0.1:8900
 ### 限制
 僅綁本機、無登入驗證，對外需自行加反向代理與驗證；Leaflet 與圖磚走 CDN 需網路；AI 僅提供辨識、分級與建議，封閉、警示、派工、結案均由授權人員確認；示範時限非機關規定。
 
+## Telegram 查詢與推播範例
+
+[`telegram/`](telegram/) 提供標準函式庫 Python Bot 範例：`/health`、`/cases`、`/open`、`/pending` 指令查詢與新案件訂閱推播（唯讀）。token 只走環境變數、chat id 白名單，詳見 [telegram/README.md](telegram/README.md)。
+
 ## English
 
 Unofficial demo platform using public/synthetic data only; do not enter personal data. Creator: HHHuang, MIT License.
@@ -57,6 +61,10 @@ Or download the Release binary and run it. See `systemd/` for unit examples.
 
 ### Limitations
 Localhost only, no login; add your own reverse proxy and authentication for external use. Leaflet and map tiles need network access. AI provides identification, grading and recommendations only; closures, alerts, dispatch and closure are confirmed by authorized staff. Demo time limits are not agency rules.
+
+## Telegram query & push example
+
+[`telegram/`](telegram/) contains a standard-library Python bot example: read-only `/health`, `/cases`, `/open`, `/pending` queries plus new-case subscription pushes. Token via environment only, chat-ID allow-list; see [telegram/README.md](telegram/README.md).
 
 ## AI Agent / Skill / MCP
 
