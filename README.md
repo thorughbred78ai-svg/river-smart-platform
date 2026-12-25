@@ -57,3 +57,10 @@ Or download the Release binary and run it. See `systemd/` for unit examples.
 
 ### Limitations
 Localhost only, no login; add your own reverse proxy and authentication for external use. Leaflet and map tiles need network access. AI provides identification, grading and recommendations only; closures, alerts, dispatch and closure are confirmed by authorized staff. Demo time limits are not agency rules.
+
+<!-- related-projects -->
+## 相關專案 / Related projects
+
+- 台灣水資源開放系列入口 / Taiwan Water Open Series portal: https://github.com/thorughbred78ai-svg/taiwan-water-open-series
+- 全部公開專案 / All public projects: https://github.com/thorughbred78ai-svg?tab=repositories
+- 創作者 / Creator: HHHuang（MIT License）
