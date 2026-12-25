@@ -58,6 +58,16 @@ Or download the Release binary and run it. See `systemd/` for unit examples.
 ### Limitations
 Localhost only, no login; add your own reverse proxy and authentication for external use. Leaflet and map tiles need network access. AI provides identification, grading and recommendations only; closures, alerts, dispatch and closure are confirmed by authorized staff. Demo time limits are not agency rules.
 
+## AI Agent / Skill / MCP
+
+- **Skill**：[SKILL.md](SKILL.md) — AI agent 操作指南（觸發情境、啟動方式、API、限制與安全）。服務綁 `127.0.0.1:8900`、無登入驗證。後端僅持久化前端狀態 JSON（`GET/PUT/DELETE /api/state`），無計算 API；寫入前須使用者確認。
+- **API**：[docs/API.md](docs/API.md) — 依實際路由盤點的端點表、curl 範例與錯誤格式。
+- **MCP**：本專案**未內建 MCP server**；建議 tool 映射與 HTTP-to-MCP wrapper 範例見 [mcp/README.md](mcp/README.md)。
+
+- **Skill**: [SKILL.md](SKILL.md) — AI agent operating guide (triggers, startup, API, limitations & safety). Binds `127.0.0.1:8900`, no login. The backend only persists front-end state JSON (`GET/PUT/DELETE /api/state`); no computation API. Writes require user confirmation.
+- **API**: [docs/API.md](docs/API.md) — endpoint table inventoried from the actual routes, curl examples, error formats.
+- **MCP**: no built-in MCP server; see [mcp/README.md](mcp/README.md) for a suggested tool mapping and an HTTP-to-MCP wrapper example.
+
 <!-- related-projects -->
 ## 相關專案 / Related projects
 
