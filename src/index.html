@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>河川智慧營運管理平台｜示範</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script><style>
+:root{--bg:#f4f6f8;--sf:#fff;--tx:#1b2a36;--mu:#5d6b78;--bd:#d9e0e6;--pr:#0b6e99;--ok:#1a7f4b;--wr:#b86e00;--er:#c0392b;--ai:#6b46c1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181e;--sf:#1c252d;--tx:#e8eef2;--mu:#9aa8b4;--bd:#2f3c47;--pr:#4cb3e0;--ok:#4ec98a;--wr:#f0a640;--er:#ff7b6b;--ai:#b79cff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12181e;--sf:#1c252d;--tx:#e8eef2;--mu:#9aa8b4;--bd:#2f3c47;--pr:#4cb3e0;--ok:#4ec98a;--wr:#f0a640;--er:#ff7b6b;--ai:#b79cff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Noto Sans TC","PingFang TC",system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;flex:1;min-width:160px}
+select,button,input,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+button{cursor:pointer;min-height:36px}button.p{background:var(--pr);color:#fff;border-color:var(--pr)}button.d{border-color:var(--er);color:var(--er)}button:disabled{opacity:.4;cursor:not-allowed}
+.wrap{display:flex;min-height:calc(100vh - 60px)}
+nav{width:190px;background:var(--sf);border-right:1px solid var(--bd);padding:8px;flex-shrink:0}
+nav a{display:block;padding:10px;border-radius:8px;cursor:pointer;color:var(--tx)}nav a.on{background:var(--pr);color:#fff}nav a.hide{display:none}
+main{flex:1;padding:14px;min-width:0;padding-bottom:80px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.k{font-size:26px;font-weight:700}.mu{color:var(--mu);font-size:13px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid currentColor}
+.ai{color:var(--ai)}.ok{color:var(--ok)}.wr{color:var(--wr)}.er{color:var(--er)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.case{border-left:4px solid var(--bd)}.case.H{border-color:var(--er)}.case.M{border-color:var(--wr)}
+.two{display:grid;gap:10px;grid-template-columns:1fr 300px}
+#map{width:100%;height:440px;z-index:0;background:var(--bg);border:1px solid var(--bd);border-radius:12px}
+.mk{cursor:pointer}
+.mask{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+.mask.on{display:flex}.modal{background:var(--sf);border-radius:14px;padding:16px;max-width:440px;width:100%}
+.steps{display:flex;gap:4px;margin-bottom:10px}.steps span{flex:1;text-align:center;padding:4px;border-radius:6px;background:var(--bg);font-size:12px}.steps .on{background:var(--pr);color:#fff}
+.log{font:12px/1.6 ui-monospace,monospace;border-bottom:1px dashed var(--bd);padding:4px 0}
+.banner{background:#6b46c11a;border:1px solid var(--ai);border-radius:8px;padding:8px;font-size:13px;margin-bottom:10px}
+label{display:block;margin:8px 0 2px;font-size:13px}input[type=text],select,textarea{width:100%}
+.bn{display:none}
+@media(max-width:767px){nav{display:none}.two{grid-template-columns:1fr}
+.bn{display:flex;overflow-x:auto;position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+.bn a{flex:1;min-width:64px;text-align:center;padding:10px 2px;font-size:12px;cursor:pointer}.bn a.on{color:var(--pr);font-weight:700}.bn a.hide{display:none}}
+</style></head><body>
+<header><h1>🌊 河川智慧營運管理平台 <span class="tag er">非官方示範・僅公開／合成資料・禁止輸入個資</span></h1>
+<label style="margin:0">角色</label><select id="role"><option>巡檢員</option><option selected>調度人員</option><option>主管</option></select>
+<button id="th">🌓</button></header>
+<div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
+<div class="bn" id="bn"></div>
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const PAGES=[["dash","📊 總覽",["巡檢員","調度人員","主管"]],["map","🗺 地圖工作台",["巡檢員","調度人員","主管"]],["cases","📋 案件管理",["調度人員","主管"]],["patrol","📱 行動巡檢",["巡檢員","調度人員"]],["biz","🧩 七大業務",["調度人員","主管"]],["asset","🏗 設施資產",["調度人員","主管"]],["risk","⚠ 風險與預測",["調度人員","主管"]],["joint","🚨 聯合應變",["調度人員","主管"]],["audit","🧾 稽核日誌",["主管"]],["settings","⚙ 設定中心",["主管"]],["dataflow","🔀 資料流向",["調度人員","主管"]]];
+let page="dash",aid=104;
+const cases=[
+{id:"C101",t:"自行車道坑洞",loc:"基隆河-02-LT0381",lv:"H",st:"已派工",src:"民眾通報",ai:null,tc:Date.now()-30*36e5},
+{id:"C102",t:"路燈連續故障",loc:"基隆河-03-LP1127",lv:"M",st:"已派工",src:"控制器告警",ai:null,tc:Date.now()-10*36e5},
+{id:"C103",t:"疑似死魚聚集",loc:"南崁溪-01-WQ0042",lv:"H",st:"待確認",src:"AI影像",ai:.78},
+{id:"C104",t:"人行道高低差",loc:"南崁溪-02-WK0210",lv:"M",st:"待確認",src:"AI影像",ai:.64}];
+const marks=[{n:"C101",la:25.0835,lo:121.5300,c:"#c0392b",L:"cases"},{n:"C102",la:25.0840,lo:121.5420,c:"#b86e00",L:"cases"},{n:"C103",la:25.0805,lo:121.5560,c:"#c0392b",L:"cases"},{n:"LP-1127",la:25.0832,lo:121.5380,c:"#0b6e99",L:"asset"},{n:"LT-0381",la:25.0820,lo:121.5340,c:"#0b6e99",L:"asset"},{n:"低窪積水區",la:25.0790,lo:121.5500,c:"#6b46c1",L:"risk"}];
+const logs=[];let rain=20;
+function log(a,d){logs.unshift(`${new Date().toLocaleTimeString()} | ${$("#role").value} | ${a} | ${d}`)}
+const role=()=>$("#role").value;
+const allow=(...r)=>r.includes(role());
+function nav(){const h=PAGES.map(p=>`<a class="${p[0]==page?'on':''} ${p[2].includes(role())?'':'hide'}" onclick="go('${p[0]}')">${p[1]}</a>`).join("");$("#nav").innerHTML=h;$("#bn").innerHTML=h.replace(/(📊|🗺|📋|📱|⚠|🧾) /g,"$1<br>")}
+let skew=0;const vnow=()=>Date.now()+skew*36e5;
+const SLH={"自行車道":[24,336],"路燈":[48,168]};
+function hk(t){for(const k in SLH)if(t.includes(k))return SLH[k];return null}
+function od(c){if(!c||!c.tc)return 0;const h=hk(c.t);if(!h)return 0;const e=(vnow()-c.tc)/36e5;if(["待派工","已派工","第一階段完成"].includes(c.st)&&e>h[1])return 2;if(["待派工","已派工"].includes(c.st)&&e>h[0])return 1;return 0}
+function go(p){page=p;render()}
+function render(){if(!PAGES.find(x=>x[0]==page)[2].includes(role()))page="dash";nav();$("#main").innerHTML=V[page]()}
+const V={
+dash(){const o=cases.filter(c=>c.st!="已結案").length,p=cases.filter(c=>c.st=="待確認").length;
+return `<h2>${role()}｜今日總覽</h2><div class="banner">🧪 試辦機關：臺北市政府工務局水利工程處｜試辦河段：基隆河河濱（兩者皆為依公開資料完整度所作假設，待機關確認）</div><div class="grid"><div class="card"><div class="k">${o}</div><div class="mu">未結案件</div></div><div class="card"><div class="k ai">${p}</div><div class="mu">AI 待確認</div></div><div class="card"><div class="k wr">${cases.filter(c=>od(c)).length}</div><div class="mu">逾期案件</div></div><div class="card"><div class="k ok">92%</div><div class="mu">巡檢完成率</div></div></div>
+<div class="card"><b>風險熱點</b><p class="mu">南崁溪 01 河段：死魚事件近 90 天重複 3 次（模擬）</p><p class="mu">基隆河 02 河段：自行車道積水反覆損壞</p></div>
+<div class="banner">🤖 AI 僅提供辨識、分級與建議；封閉、警示、派工、結案均由授權人員確認。</div>`},
+map(){return `<h2>地圖工作台</h2><div class="row card">${[["cases","案件"],["asset","設施"],["risk","風險圖層"]].map(l=>`<label style="margin:0"><input type="checkbox" checked data-l="${l[0]}" onchange="updM()"> ${l[1]}</label>`).join("")}</div>
+<div class="card"><label style="margin:0">匯入政府開放資料 CSV（如水位計、雨量站；僅在本機瀏覽器解析，不上傳）</label><input type="file" accept=".csv,.kml" onchange="impCSV(this.files[0])"><div class="mu">公開資料下載頁（data.gov.tw）：<a href="https://data.gov.tw/dataset/121637" target="_blank">水位計</a>｜<a href="https://data.gov.tw/dataset/143890" target="_blank">雨量站</a>｜<a href="https://data.gov.tw/dataset/138171" target="_blank">河川水位站</a>｜<a href="https://data.gov.tw/dataset/121643" target="_blank">雨水下水道水位站</a>｜<a href="https://data.gov.tw/dataset/121642" target="_blank">河川區域線KML</a></div><div class="mu" id="im"></div></div><div class="two"><div><div id="map"></div></div><div class="card" id="det"><span class="mu">點選地圖標記查看詳情</span></div></div>`},
+cases(){return `<h2>案件管理</h2>`+cases.map(c=>`<div class="card case ${c.lv}"><div class="row"><b>${c.id} ${c.t}</b><span class="tag ${c.st=="待確認"?"ai":c.st=="已結案"?"ok":"wr"}">${c.st}</span><span class="tag">${c.lv=="H"?"高":"中"}風險</span></div>
+<div class="mu">${c.loc}｜來源：${c.src}</div>${sla(c.t)?`<div class="mu">⏱ 參考時限（臺北市 1999 舊規範，已停止適用，須以現行規定為準）：第一階段 ${sla(c.t)[0]}；第二階段 ${sla(c.t)[1]}</div>`:""}
+${c.ai?`<div class="banner">🤖 AI 辨識信心度 ${Math.round(c.ai*100)}%｜<b>需人工確認</b>｜模型 v0.3｜資料時間 ${new Date().toLocaleDateString()}</div>`:""}
+<div class="row">${c.st=="待確認"?`<button class="p" onclick="confirmCase('${c.id}')">確認成案</button><button class="d" onclick="rejectCase('${c.id}')">退回（AI誤判）</button>`:""}
+${c.st=="處理中"||c.st=="待派工"?`<button class="p" ${allow("調度人員","主管")?"":"disabled"} onclick="flow('派工','${c.id}')">派工</button>`:""}
+${c.st=="已派工"?`<button class="p" ${allow("主管")?"":"disabled title='需主管權限'"} onclick="flow('結案驗證','${c.id}')">結案驗證</button>`:""}</div></div>`).join("")},
+patrol(){return `<h2>行動巡檢（手機視角）</h2><div class="card"><div class="banner">⚠ 拍照請避開人臉、車牌與住家；上傳後系統將自動遮蔽。</div>
+<label>類別</label><select id="pt"><option>自行車道坑洞</option><option>路燈故障</option><option>疑似死魚</option><option>人行道破損</option></select>
+<label>異常描述（請勿填入個人資料）</label><textarea id="pd" rows="2" oninput="pw()"></textarea><div id="pw" class="er"></div>
+<label>現場照片</label><button onclick="this.textContent='📷 已附照片（模擬）';this.dataset.ok=1">📷 拍照/選檔</button>
+<label><input type="checkbox" id="off"> 模擬離線（暫存補傳）</label>
+<div class="row" style="margin-top:10px"><button class="p" onclick="submitP()">送出通報</button></div><div id="pm" class="mu"></div></div>`},
+risk(){const hi=rain>=60;return `<h2>風險與預測</h2><div class="card"><label>模擬降雨量：<b>${rain}</b> mm/hr</label><input type="range" min="0" max="120" value="${rain}" oninput="rain=+this.value;render()" style="width:100%">
+<table style="width:100%;margin-top:8px"><tr><td>基隆河自行車道 02 段</td><td class="${rain>=40?'er':'ok'}">${rain>=40?'積水風險高':'正常'}</td></tr><tr><td>南崁溪河濱公園</td><td class="${hi?'er':'ok'}">${hi?'建議封閉':'可開放'}</td></tr></table>
+<p class="mu">🤖 預測僅供參考（可信度 ${rain>=40?"0.71":"0.88"}），不視為事故事實。</p>
+<button class="p" ${hi?"":"disabled"} onclick="flow('封閉公園','南崁溪河濱公園')">${allow("主管")?"核准封閉建議":"提交封閉建議（待主管核准）"}</button></div>`},
+biz(){const B=[["自行車道","路面破損、坑洞、積水","修復完成率"],["人行道","高低差、無障礙通行","高風險處理時間"],["園區","設施、廁所、遊具","設施妥善率"],["路燈","故障、暗區、供電","照明妥善率"],["除草","草高、漏割、驗收","漏割率"],["死魚清運","水質異常、清運","發現至通報時間"],["巡檢派工","路線、逾期、複查","巡檢完成率"]];return `<h2>七大業務（共用案件引擎）</h2><div class="grid">`+B.map((b,i)=>`<div class="card"><b>${b[0]}</b><p class="mu">${b[1]}</p><span class="tag">KPI：${b[2]}</span><div class="k">${70+i*4}%</div><button onclick="go('cases')" ${allow('調度人員','主管')?'':'disabled'}>查看案件</button></div>`).join("")+`</div>`},
+asset(){const A=[["基隆河-02-LT0381","自行車道","水利處","使用中"],["基隆河-03-LP1127","路燈","工務局","維修中"],["南崁溪-01-PK0007","園區廁所","水務局","使用中"],["南崁溪-02-WK0210","人行道","水務局","使用中"],["南崁溪-01-WQ0042","水質感測器","環保局","使用中"]];return `<h2>設施資產</h2><div class="card"><input type="text" placeholder="搜尋編號或類別" oninput="const q=this.value;document.querySelectorAll('.ar').forEach(r=>r.style.display=r.textContent.includes(q)?'':'none')"><p class="mu">編碼：官方河川代碼（6碼，待填）—河段—設施—事件</p><table style="width:100%"><tr class="mu"><td>編號</td><td>類別</td><td>權責</td><td>狀態</td></tr>${A.map(r=>`<tr class="ar">${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`},
+joint(){return `<h2>聯合應變（模擬事件）</h2><div class="card"><b>南崁溪 豪雨河濱淹水</b> <span class="tag er">高</span><p class="mu">AI 建議：巡查 3 處、封閉 1 處。實際決定由授權人員作出。</p><b>權責單位確認</b><br>${["水務局","工務局","警察局"].map(u=>`<label style="display:inline-block;margin-right:10px"><input type="checkbox" onchange="log('權責確認','${u}')"> ${u}</label>`).join("")}<div class="row" style="margin-top:10px"><button class="p" onclick="flow('對外警示','南崁溪河濱')">發布對外警示</button><button onclick="flow('封閉公園','南崁溪河濱公園')">建議封閉</button></div><p class="mu">${allow('主管')?'你可直接核准':'你的操作將提交主管核准'}</p></div>`},
+settings(){return `<h2>設定中心：處理時限</h2><div class="banner">⚠ 以下皆為<b>示範值，非機關規定</b>。未取得機關核定前，不得用於逾期考核。</div>`+Object.keys(SLA).map(k=>`<div class="card"><b>${k}</b> <span class="tag wr">示範值・未核定</span><br>第一階段時數 <input type="number" style="width:90px" value="${SLH[k][0]}" onchange="SLH['${k}'][0]=+this.value;render()"> 第二階段時數 <input type="number" style="width:90px" value="${SLH[k][1]}" onchange="SLH['${k}'][1]=+this.value;render()"><label>第一階段</label><input type="text" value="${SLA[k][0]}" onchange="SLA['${k}'][0]=this.value;log('修改時限','${k} 第一階段')"><label>第二階段</label><input type="text" value="${SLA[k][1]}" onchange="SLA['${k}'][1]=this.value;log('修改時限','${k} 第二階段')"></div>`).join("")+`<div class="card"><b>預設案件欄位</b><p class="mu">通報來源、案件等級、派工時間、處理期限、處置紀錄、驗收結果（依規劃文件；機關欄位表待取得）</p></div>`},
+dataflow(){const D=[["臺灣通用電子地圖","wmts.nlsc.gov.tw","圖磚請求：檢視範圍、縮放層級、IP、瀏覽器資訊"],["OpenStreetMap","tile.openstreetmap.org","同上"],["水利署 WMS","maps.wra.gov.tw","疊圖請求：檢視範圍、IP"],["Leaflet 程式庫","cdnjs.cloudflare.com","載入程式檔、IP"],["匯入 CSV","（本機）","在瀏覽器內解析，不外送"],["案件與稽核日誌","（瀏覽器記憶體）","關閉頁面即消失；匯出檔由使用者自行保管"]];return `<h2>第三方資料流向清冊</h2><div class="card"><table style="width:100%"><tr class="mu"><td>服務</td><td>網域</td><td>可能收到的資訊</td></tr>${D.map(r=>`<tr>${r.map(c=>`<td style="padding:4px 6px 4px 0">${c}</td>`).join("")}</tr>`).join("")}</table><p class="mu">本示範不送出任何案件內容至外部服務。</p></div>`},
+audit(){return `<h2>稽核日誌</h2><div class="row card"><button onclick="expJ()">匯出 JSON</button><label style="margin:0">匯入 <input type="file" accept=".json" onchange="impJ(this.files[0])"></label><button class="d" onclick="clr()">清除全部資料</button></div><div class="mu" id="jm"></div><div class="card">${logs.length?logs.map(l=>`<div class="log">${l}</div>`).join(""):'<span class="mu">尚無紀錄，請先操作其他頁面</span>'}</div>`}};
+let M,G,IG;
+const SLA={"自行車道":["24小時內臨時搶修或設置安全措施","14日內完成回復"],"路燈":["48小時內初步檢修","3～7日內完成回復"]};
+function sla(t){for(const k in SLA)if(t.includes(k))return SLA[k];return null}
+function impCSV(f){if(!f||!IG)return;const r=new FileReader();r.onload=()=>{const rows=r.result.replace(/^\uFEFF/,"").trim().split(/\r?\n/).map(x=>x.split(",").map(y=>y.replace(/^"|"$/g,"").trim()));
+const h=rows[0],lo=h.findIndex(x=>/Longitude|經度/i.test(x)),la=h.findIndex(x=>/Latitude|緯度/i.test(x));
+if(lo<0||la<0){$("#im").textContent="找不到經緯度欄位（需 WGS84 的 Longitude/Latitude 或 經度/緯度）；TWD97 座標檔請先轉換。";return}
+const pts=[];rows.slice(1).forEach(c=>{const a=+c[la],b=+c[lo];if(a>20&&a<27&&b>118&&b<123){pts.push([a,b]);L.circleMarker([a,b],{radius:6,color:"#0b6e99",fillOpacity:.7}).addTo(IG).bindTooltip(c[0]||"")}});
+$("#im").textContent="已匯入 "+pts.length+" 筆（共 "+(rows.length-1)+" 筆）";if(pts.length)M.fitBounds(pts);log("匯入圖資CSV",f.name+" "+pts.length+"筆")};r.readAsText(f)}
+function drawMap(){const el=$("#map");if(!el||el._leaflet_id||!window.L)return;M=L.map(el).setView([25.082,121.543],14);
+const n=L.tileLayer("https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}",{maxZoom:19,attribution:"© 內政部國土測繪中心"});
+const o=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
+n.addTo(M);const w=L.tileLayer.wms("https://maps.wra.gov.tw/arcgis/services/WMS/GIC_WMS/MapServer/WMSServer",{layers:"RIVERL",format:"image/png",transparent:true,version:"1.1.1",attribution:"© 經濟部水利署"});
+IG=L.layerGroup().addTo(M);L.control.layers({"臺灣通用電子地圖":n,"OpenStreetMap":o},{"水利署中央管河川區域(WMS)":w,"匯入圖資":IG}).addTo(M);G=L.layerGroup().addTo(M);updM()}
+function updM(){if(!G)return;G.clearLayers();const on=[...document.querySelectorAll("[data-l]")].filter(i=>i.checked).map(i=>i.dataset.l);
+marks.filter(m=>on.includes(m.L)).forEach(m=>L.circleMarker([m.la,m.lo],{radius:10,color:m.c,fillOpacity:.8}).addTo(G).bindTooltip(m.n).on("click",()=>pick(m.n)))}
+function pick(n){const c=cases.find(x=>x.id==n);log("查看地圖標記",n);$("#det").innerHTML=c?`<b>${c.id} ${c.t}</b><p class="mu">${c.loc}<br>狀態：${c.st}</p>${c.ai?'<span class="tag ai">AI 輔助／需人工確認</span>':''}`:`<b>${n}</b><p class="mu">設施／圖層資料（模擬）</p>`}
+function confirmCase(id){const c=cases.find(x=>x.id==id);c.st="待派工";c.tc=vnow();log("確認成案",id+" 依AI建議並人工確認");render()}
+function rejectCase(id){const c=cases.find(x=>x.id==id);c.st="退回";log("退回AI誤判",id+" 回饋模型複核");render()}
+function pii(t){const R=[["身分證字號",/[A-Z][12]\d{8}/i],["手機號碼",/09\d{2}[- ]?\d{3}[- ]?\d{3}/],["電話",/\b0\d{1,2}[- ]?\d{6,8}\b/],["電子郵件",/[\w.+-]+@[\w-]+\.[\w.]+/],["車牌",/\b[A-Z0-9]{2,4}-[A-Z0-9]{3,4}\b/i],["地址",/[路街巷弄].{0,6}\d+號/]];return R.filter(r=>r[1].test(t)).map(r=>r[0])}
+function pw(){const h=pii($("#pd").value);$("#pw").textContent=h.length?"⚠ 疑似包含："+h.join("、")+"（請移除）":""}
+function expJ(){const b=new Blob([JSON.stringify({cases,logs,SLA,note:"僅限公開/合成資料"})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="river-test-data.json";a.click();log("匯出JSON","")}
+function impJ(f){if(!f)return;const r=new FileReader();r.onload=()=>{const h=pii(r.result.replace(/"loc":"[^"]*"/g,""));if(h.length){$("#jm").textContent="⛔ 檔案疑似含"+h.join("、")+"，已拒絕匯入。";return}try{const d=JSON.parse(r.result);cases.splice(0,cases.length,...d.cases);logs.splice(0,logs.length,...d.logs);log("匯入JSON",f.name);render()}catch(e){$("#jm").textContent="檔案格式錯誤"}};r.readAsText(f)}
+function clr(){if(!confirm("確定清除所有案件與日誌？此操作無法復原。"))return;cases.length=0;logs.length=0;render()}
+function submitP(){const h=pii($("#pd").value);if(h.length){$("#pm").textContent="⛔ 偵測到疑似"+h.join("、")+"，已阻擋送出。請移除個人資料。";log("個資阻擋",h.join(","));return}const off=$("#off").checked;const t=$("#pt").value;if(!off){cases.unshift({id:"C"+(++aid),t,loc:"現場定位（模擬）",lv:"M",st:"待確認",src:"巡檢通報+AI",ai:.7});$("#pm").textContent="✅ 已上傳，影像遮蔽完成，建立「待確認案件」。";log("巡檢通報",t)}else{$("#pm").textContent="📴 離線：已暫存於裝置，恢復連線後自動補傳（模擬）。";log("離線暫存",t)}}
+let fs=null;
+function flow(a,t,s=0){fs={a,t,s};const S=["預覽","確認","執行"];const need=(a=="封閉公園"||a=="結案驗證"||a=="對外警示")&&!allow("主管");
+$("#modal").innerHTML=`<div class="steps">${S.map((x,i)=>`<span class="${i==s?'on':''}">${i+1}. ${x}</span>`).join("")}</div><h3>${a}：${t}</h3>`+
+[`<p>影響範圍、可逆性與權責將於此預覽。此操作不可由 AI 自動執行。</p>`,`<p class="er">請再次確認：誰授權？影響誰？是否可逆？</p>`,`<p class="ok">${need?"已提交，等待主管核准（已寫入稽核）":"已完成並寫入稽核日誌"}</p>`][s]+
+`<div class="row"><button onclick="$('#mask').classList.remove('on')">${s==2?"關閉":"取消"}</button>${s<2?`<button class="p" onclick="next()">下一步</button>`:""}</div>`;$("#mask").classList.add("on")}
+function next(){const{a,t,s}=fs;if(s==1){log(a,t+(( a=="封閉公園"||a=="結案驗證"||a=="對外警示")&&!allow("主管")?" 提交待核准":" 已執行"));const c=cases.find(x=>x.id==t);if(c&&allow("調度人員","主管")&&a=="派工")c.st="已派工";if(c&&a=="結案驗證"&&allow("主管"))c.st="已結案";}flow(a,t,s+1);if(s==1)setTimeout(render,0)}
+$("#role").onchange=()=>{log("切換角色",role());render()};
+$("#th").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme=="dark"?"light":"dark"};
+render();window.addEventListener("hashchange",()=>{});
+new MutationObserver(()=>{if(page=="map")drawMap()}).observe($("#main"),{childList:true});
+</script><script>
+function tm2(x,y){const a=6378137,f=1/298.257222101,e2=2*f-f*f,ep2=e2/(1-e2),k0=.9999;const x1=x-250000,M=y/k0;const mu=M/(a*(1-e2/4-3*e2*e2/64-5*e2**3/256));const e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));const p=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1**2/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);const s=Math.sin(p),c=Math.cos(p),t=Math.tan(p);const C1=ep2*c*c,T1=t*t,N1=a/Math.sqrt(1-e2*s*s),R1=a*(1-e2)/Math.pow(1-e2*s*s,1.5),D=x1/(N1*k0);const lat=p-(N1*t/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*ep2)*D**4/24+(61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*D**6/720);const lon=(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*D**5/120)/c;return[lat*180/Math.PI,121+lon*180/Math.PI]}
+
+window.cf="全部";
+function btns(c){const id=c.id,D=allow("調度人員","主管"),M=allow("主管");const b=(t,on,cls,ok=true)=>`<button class="${cls}" ${ok?"":"disabled"} onclick="${on}">${t}</button>`;
+if(c.st=="待確認")return b("確認成案",`confirmCase('${id}')`,"p",D)+b("退回（AI誤判）",`rejectCase('${id}')`,"d",D);
+if(c.st=="待派工")return b("派工",`flow('派工','${id}')`,"p",D);
+if(c.st=="已派工")return b("回報第一階段完成",`adv('${id}','第一階段完成')`,"p");
+if(c.st=="第一階段完成")return b("回報第二階段回復",`adv('${id}','待複查')`,"p");
+if(c.st=="待複查")return b("結案驗證",`flow('結案驗證','${id}')`,"p",M)+b("複查不通過",`adv('${id}','已派工')`,"d",D);
+return ""}
+function adv(id,to){const c=cases.find(x=>x.id==id);log("狀態變更",id+" → "+to);c.st=to;render()}
+V.cases=function(){const F=["全部","逾期","待確認","進行中","已結案"],P=["待確認","待派工","已派工","第一階段完成","待複查","已結案"];
+const ok=c=>cf=="全部"||(cf=="逾期"&&od(c))||(cf=="待確認"&&c.st=="待確認")||(cf=="進行中"&&["待派工","已派工","第一階段完成","待複查"].includes(c.st))||(cf=="已結案"&&["已結案","退回"].includes(c.st));
+return `<h2>案件管理</h2><div class="row card">🕒 模擬時間 ${new Date(vnow()).toLocaleString()} <button onclick="skew+=6;render()">+6小時</button><button onclick="skew+=24;render()">+1天</button><button onclick="skew=0;render()">重設</button></div><div class="row" style="margin-bottom:8px">${F.map(x=>`<button class="${x==cf?'p':''}" onclick="cf='${x}';render()">${x}</button>`).join("")}</div>`+cases.filter(ok).map(c=>{const o=od(c),h=hk(c.t),i=P.indexOf(c.st);
+return `<div class="card case ${c.lv}"><div class="row"><b>${c.id} ${c.t}</b><span class="tag ${c.st=="待確認"?"ai":c.st=="已結案"?"ok":"wr"}">${c.st}</span>${o?`<span class="tag er">第${o}階段逾期</span>`:""}</div><div class="mu">${c.loc}｜來源：${c.src}</div>
+<div class="mu">${P.map((x,j)=>j<=i?`<b>${x}</b>`:x).join(" › ")}</div>
+${h&&c.tc?`<div class="mu">⏱ 自成案起：第一階段 ${h[0]} 小時、第二階段 ${h[1]} 小時（示範值）｜已過 ${Math.floor((vnow()-c.tc)/36e5)} 小時</div>`:""}
+${c.ai&&c.st=="待確認"?`<div class="banner">🤖 AI 信心度 ${Math.round(c.ai*100)}%｜需人工確認</div>`:""}
+<div class="row">${btns(c)}</div></div>`}).join("")};
+window.impCSV=function(f){if(!f||!IG)return;const r=new FileReader(),im=$("#im"),pts=[];
+r.onload=()=>{const t=r.result.replace(/^\uFEFF/,"");
+if(/\.kml$/i.test(f.name)){const d=new DOMParser().parseFromString(t,"text/xml");d.querySelectorAll("Polygon,LineString").forEach(e=>{const c=e.querySelector("coordinates");if(!c)return;const ll=c.textContent.trim().split(/\s+/).map(p=>p.split(",")).map(p=>[+p[1],+p[0]]).filter(p=>p[0]&&p[1]);if(ll.length>1){(e.tagName=="Polygon"?L.polygon:L.polyline)(ll,{color:"#0b6e99",weight:2}).addTo(IG);pts.push(...ll)}})}
+else{const rows=t.trim().split(/\r?\n/).map(x=>x.split(",").map(y=>y.replace(/^"|"$/g,"").trim())),h=rows[0];
+const xi=h.findIndex(x=>/Longitude|經度|X座標|^X$/i.test(x)),yi=h.findIndex(x=>/Latitude|緯度|Y座標|^Y$/i.test(x));
+if(xi<0||yi<0){im.textContent="找不到座標欄位（Longitude/Latitude、經度/緯度或 X/Y 座標）";return}
+rows.slice(1).forEach(c=>{let a=+c[xi],b=+c[yi],la,lo;if(Math.abs(a)>1000&&Math.abs(b)>1000){[la,lo]=tm2(a,b)}else if(b>118&&b<123&&a>20&&a<27){la=a;lo=b}else{la=b;lo=a}
+if(la>20&&la<27&&lo>118&&lo<123){pts.push([la,lo]);L.circleMarker([la,lo],{radius:6,color:"#0b6e99",fillOpacity:.7}).addTo(IG).bindTooltip(c[0]||"")}})}
+im.textContent="已匯入 "+pts.length+" 個座標點（座標系自動判斷：TWD97 TM2 或 WGS84）";if(pts.length)M.fitBounds(pts);log("匯入公開圖資",f.name+" "+pts.length+"點")};r.readAsText(f)};
+</script><script>
+// Bilingual UI (Traditional Chinese / English) + backend persistence.
+(function(){
+const D={
+"河川智慧營運管理平台｜示範":"River Smart Operations Platform | Demo",
+"河川智慧營運管理平台":"River Smart Operations Platform",
+"非官方示範・僅公開／合成資料・禁止輸入個資":"Unofficial demo · public/synthetic data only · do not enter personal data",
+"非官方示範・僅公開":"Unofficial demo · public only",
+"合成資料・禁止輸入個資":"synthetic data · no personal data",
+"角色":"Role","巡檢員":"Inspector","調度人員":"Dispatcher","主管":"Supervisor",
+"總覽":"Overview","地圖工作台":"Map Workbench","案件管理":"Case Management","行動巡檢":"Mobile Patrol",
+"七大業務":"Seven Services","設施資產":"Facility Assets","風險與預測":"Risk & Forecast","聯合應變":"Joint Response",
+"稽核日誌":"Audit Log","設定中心":"Settings","資料流向":"Data Flow",
+"今日總覽":"Today's Overview","未結案件":"Open cases","待確認":"Pending confirmation","逾期案件":"Overdue cases",
+"巡檢完成率":"Patrol completion rate","風險熱點":"Risk hotspots",
+"試辦機關：臺北市政府工務局水利工程處｜試辦河段：基隆河河濱（兩者皆為依公開資料完整度所作假設，待機關確認）":"Pilot agency: Hydraulic Engineering Office, Public Works Department, Taipei City Government | Pilot reach: Keelung River riverside (both assumed from public-data completeness; to be confirmed by the agency)",
+"南崁溪 01 河段：死魚事件近 90 天重複 3 次（模擬）":"Nankan River reach 01: dead-fish events repeated 3 times in 90 days (simulated)",
+"基隆河 02 河段：自行車道積水反覆損壞":"Keelung River reach 02: recurring bikeway flooding damage",
+"僅提供辨識、分級與建議":"provides identification, grading and recommendations only",
+"封閉、警示、派工、結案均由授權人員確認。":"Closures, alerts, dispatch and case closure are confirmed by authorized staff.",
+"案件":"Cases","設施":"Facilities","風險圖層":"Risk layer",
+"匯入政府開放資料 CSV（如水位計、雨量站":"Import government open-data CSV (e.g. water-level gauges, rain gauges",
+"僅在本機瀏覽器解析，不上傳）":"parsed locally in the browser, not uploaded)",
+"公開資料下載頁（data":"Open-data download pages (data",
+"水位計":"Water-level gauges","雨量站":"Rain gauges","河川水位站":"River water-level stations",
+"雨水下水道水位站":"Storm-sewer water-level stations","河川區域線KML":"River-area boundary KML",
+"點選地圖標記查看詳情":"Select a map marker for details",
+"自行車道坑洞":"Bikeway pothole","路燈連續故障":"Consecutive street-light failures","疑似死魚聚集":"Suspected dead-fish accumulation",
+"人行道高低差":"Sidewalk level difference","基隆河":"Keelung River","南崁溪":"Nankan River",
+"已派工":"Dispatched","民眾通報":"Public report","控制器告警":"Controller alert","影像":"imagery",
+"高風險":"High risk","中風險":"Medium risk","來源：":"Source: ",
+"參考時限（臺北市 1999 舊規範，已停止適用，須以現行規定為準）：第一階段 ":"Reference time limits (Taipei 1999 legacy rules, no longer in force; follow current regulations): Phase 1 ",
+"第二階段 ":"Phase 2 ","辨識信心度 ":"identification confidence ","信心度 ":"confidence ",
+"需人工確認":"Human confirmation required","模型 v0":"Model v0","資料時間 ":"Data time ",
+"確認成案":"Confirm case","退回（AI誤判）":"Reject (AI error)","退回AI誤判":"Reject AI error",
+"處理中":"In progress","待派工":"Awaiting dispatch","派工":"Dispatch","結案驗證":"Closure verification",
+"需主管權限":"Supervisor required","行動巡檢（手機視角）":"Mobile Patrol (phone view)",
+"拍照請避開人臉、車牌與住家":"Avoid faces, license plates and homes in photos",
+"上傳後系統將自動遮蔽。":"The system will mask them automatically after upload.",
+"類別":"Category","路燈故障":"Street-light failure","疑似死魚":"Suspected dead fish","人行道破損":"Sidewalk damage",
+"異常描述（請勿填入個人資料）":"Description (do not enter personal data)","現場照片":"Site photo",
+"已附照片（模擬）":"Photo attached (simulated)","拍照/選檔":"Take/select photo",
+"模擬離線（暫存補傳）":"Simulate offline (queue for upload)","送出通報":"Submit report",
+"疑似包含：":"Suspected: ","請移除）":"please remove)","身分證字號":"national ID number","手機號碼":"mobile number",
+"電子郵件":"email","車牌":"license plate","地址":"address","電話":"phone number",
+"偵測到疑似":"Detected suspected ","已阻擋送出。請移除個人資料。":"Submission blocked. Remove personal data.",
+"已上傳，影像遮蔽完成，建立":"Uploaded, imagery masked, created ","待確認案件":"pending-confirmation case",
+"離線：已暫存於裝置，恢復連線後自動補傳（模擬）。":"Offline: queued on device and will upload when reconnected (simulated).",
+"巡檢通報+AI":"Patrol report + AI","巡檢通報":"Patrol report","離線暫存":"Offline queue","個資阻擋":"Personal-data block",
+"現場定位（模擬）":"On-site location (simulated)",
+"模擬降雨量：":"Simulated rainfall: ","基隆河自行車道 02 段":"Keelung River bikeway section 02",
+"積水風險高":"High flooding risk","正常":"Normal","南崁溪河濱公園":"Nankan River Riverside Park",
+"建議封閉":"Closure recommended","可開放":"Open","預測僅供參考（可信度 ":"Forecast for reference only (confidence ",
+"不視為事故事實。":"not an incident fact.","核准封閉建議":"Approve closure recommendation",
+"提交封閉建議（待主管核准）":"Submit closure recommendation (awaiting supervisor)",
+"封閉公園":"Close park","南崁溪河濱":"Nankan River riverside",
+"七大業務（共用案件引擎）":"Seven Services (shared case engine)","自行車道":"Bikeway",
+"路面破損、坑洞、積水":"Pavement damage, potholes, flooding","修復完成率":"Repair completion rate",
+"人行道":"Sidewalk","高低差、無障礙通行":"Level differences, accessible passage","高風險處理時間":"High-risk handling time",
+"園區":"Park","設施、廁所、遊具":"Facilities, restrooms, play equipment","設施妥善率":"Facility availability rate",
+"路燈":"Street lights","故障、暗區、供電":"Failures, dark areas, power supply","照明妥善率":"Lighting availability rate",
+"除草":"Mowing","草高、漏割、驗收":"Grass height, missed mowing, acceptance","漏割率":"Missed-mowing rate",
+"死魚清運":"Dead-fish removal","水質異常、清運":"Water-quality anomalies, removal","發現至通報時間":"Detection-to-report time",
+"巡檢派工":"Patrol dispatch","路線、逾期、複查":"Routes, overdue items, re-inspection","查看案件":"View cases",
+"搜尋編號或類別":"Search ID or category","編碼：官方河川代碼（6碼，待填）—河段—設施—事件":"Coding: official river code (6 digits, TBD) – reach – facility – event",
+"編號":"ID","權責":"Responsible unit","狀態":"Status","水利處":"Hydraulic Engineering Office","工務局":"Public Works Department",
+"水務局":"Water Resources Bureau","環保局":"Environmental Protection Bureau","警察局":"Police Department",
+"園區廁所":"Park restroom","水質感測器":"Water-quality sensor","使用中":"In use","維修中":"Under repair",
+"聯合應變（模擬事件）":"Joint Response (simulated incident)","南崁溪 豪雨河濱淹水":"Nankan River heavy-rain riverside flooding",
+"高":"High","中":"Medium","建議：巡查 3 處、封閉 1 處。實際決定由授權人員作出。":"Recommendation: inspect 3 sites, close 1. Actual decisions are made by authorized staff.",
+"權責單位確認":"Responsible-unit confirmation","權責確認":"Responsibility confirmation",
+"發布對外警示":"Issue public alert","對外警示":"Public alert","你可直接核准":"You may approve directly",
+"你的操作將提交主管核准":"Your action will be submitted for supervisor approval",
+"設定中心：處理時限":"Settings: handling time limits","以下皆為":"The following are ",
+"示範值，非機關規定":"demo values, not agency rules","未取得機關核定前，不得用於逾期考核。":"Do not use for overdue assessment before agency approval.",
+"示範值・未核定":"Demo value · not approved","第一階段時數 ":"Phase 1 hours ","第二階段時數 ":"Phase 2 hours ",
+"第一階段":"Phase 1","第二階段":"Phase 2","修改時限":"Change time limit",
+"小時內臨時搶修或設置安全措施":" hours: temporary repair or safety measures",
+"小時內初步檢修":" hours: initial inspection/repair","日內完成回復":" days: complete restoration",
+"預設案件欄位":"Default case fields",
+"通報來源、案件等級、派工時間、處理期限、處置紀錄、驗收結果（依規劃文件":"Report source, case level, dispatch time, deadline, handling record, acceptance result (per planning document",
+"機關欄位表待取得）":"agency field table TBD)",
+"第三方資料流向清冊":"Third-party data-flow register","服務":"Service","網域":"Domain","可能收到的資訊":"Information possibly received",
+"臺灣通用電子地圖":"Taiwan Electronic Map","圖磚請求：檢視範圍、縮放層級、IP、瀏覽器資訊":"Tile requests: viewport, zoom level, IP, browser info",
+"同上":"Same as above","水利署 WMS":"Water Resources Agency WMS","疊圖請求：檢視範圍、IP":"Overlay requests: viewport, IP",
+"程式庫":"library","載入程式檔、IP":"Script loading, IP","匯入 CSV":"Imported CSV","本機）":"local)",
+"在瀏覽器內解析，不外送":"Parsed in browser, not sent out","案件與稽核日誌":"Cases and audit log",
+"瀏覽器記憶體）":"browser memory)","關閉頁面即消失":"Gone when page closes","匯出檔由使用者自行保管":"Exported files are kept by the user",
+"本示範不送出任何案件內容至外部服務。":"This demo sends no case content to external services.",
+"匯出 JSON":"Export JSON","匯出JSON":"Export JSON","匯入 ":"Import ","匯入":"Import","清除全部資料":"Clear all data",
+"尚無紀錄，請先操作其他頁面":"No records yet; use other pages first",
+"確定清除所有案件與日誌":"Clear all cases and logs?","此操作無法復原。":"This cannot be undone.",
+"僅限公開/合成資料":"Public/synthetic data only","檔案疑似含":"File may contain ","已拒絕匯入。":"Import rejected.",
+"檔案格式錯誤":"Invalid file format","匯入JSON":"Import JSON","匯出":"Export",
+"找不到經緯度欄位（需 WGS84 的 Longitude/Latitude 或 經度/緯度）":"Longitude/latitude fields not found (WGS84 Longitude/Latitude required)",
+"座標檔請先轉換。":"Convert TWD97 coordinate files first.",
+"找不到座標欄位（Longitude/Latitude、經度/緯度或 X/Y 座標）":"Coordinate fields not found (Longitude/Latitude or X/Y)",
+"已匯入 ":"Imported ","筆（共 ":" records (of ","筆）":" records)","個座標點（座標系自動判斷：TWD97 TM2 或 WGS84）":" coordinate points (CRS auto-detected: TWD97 TM2 or WGS84)",
+"匯入圖資CSV":"Import GIS CSV","匯入公開圖資":"Import public GIS data","匯入圖資":"Imported GIS data",
+"內政部國土測繪中心":"National Land Surveying and Mapping Center, MOI",
+"水利署中央管河川區域(WMS)":"WRA centrally managed river areas (WMS)","經濟部水利署":"Water Resources Agency, MOEA",
+"查看地圖標記":"View map marker","狀態：":"Status: ","輔助":"assisted","圖層資料（模擬）":"layer data (simulated)",
+"低窪積水區":"Low-lying flooding area","依AI建議並人工確認":"per AI recommendation with human confirmation",
+"回饋模型複核":"feedback for model review","切換角色":"Switch role",
+"預覽":"Preview","確認":"Confirm","執行":"Execute","取消":"Cancel","關閉":"Close","下一步":"Next",
+"影響範圍、可逆性與權責將於此預覽。此操作不可由 AI 自動執行。":"Impact, reversibility and responsibility are previewed here. AI must not execute this automatically.",
+"請再次確認：誰授權":"Confirm again: who authorizes this","影響誰":"who is affected","是否可逆":"is it reversible",
+"已提交，等待主管核准（已寫入稽核）":"Submitted, awaiting supervisor approval (audited)",
+"已完成並寫入稽核日誌":"Completed and written to audit log","提交待核准":"submitted for approval","已執行":"executed",
+"全部":"All","進行中":"In progress","已結案":"Closed","逾期":"Overdue","模擬時間 ":"Simulated time ",
+"小時":" hours","天":" days","重設":"Reset","階段逾期":" phase overdue","第":"Phase ",
+"自成案起：第一階段 ":"Since case creation: Phase 1 ","小時、第二階段 ":" hours, Phase 2 ",
+"小時（示範值）｜已過 ":" hours (demo values) | elapsed ",
+"回報第一階段完成":"Report Phase 1 complete","回報第二階段回復":"Report Phase 2 restoration",
+"第一階段完成":"Phase 1 complete","待複查":"Awaiting re-inspection","複查不通過":"Re-inspection failed",
+"狀態變更":"Status change","退回":"Rejected","經度":"longitude","緯度":"latitude","座標":"coordinates",
+"筆":" records","點":" points","上午":"AM","下午":"PM","週一":"Mon","週二":"Tue","週三":"Wed","週四":"Thu","週五":"Fri","週六":"Sat","週日":"Sun","年":"/","月":"/","日":""
+};
+const keys=Object.keys(D).sort((a,b)=>b.length-a.length);
+let lang=localStorage.getItem("river-lang")||"zh";
+function tr(s){if(lang!=="en")return s;let out=s;for(const k of keys)if(out.includes(k))out=out.split(k).join(D[k]);return out}
+function walk(n){if(n.nodeType===3){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+ if(n.nodeType!==1)return;
+ if(n.tagName==="SCRIPT"||n.tagName==="STYLE"||n.id==="langBtn")return;
+ if(n.tagName==="OPTION"&&!n.hasAttribute("value"))n.setAttribute("value",n.textContent.trim());
+ if(n.tagName==="INPUT"&&n.type==="text"&&n.value){const v=tr(n.value);if(v!==n.value)n.value=v}["placeholder","title","aria-label"].forEach(a=>{if(n.hasAttribute&&n.hasAttribute(a)){const v=tr(n.getAttribute(a));if(v!==n.getAttribute(a))n.setAttribute(a,v)}});
+ [...n.childNodes].forEach(walk)}
+function apply(){document.documentElement.lang=lang==="en"?"en":"zh-Hant";const _t=tr("河川智慧營運管理平台｜示範");if(document.title!==_t)document.title=_t;
+ const b=document.getElementById("langBtn");if(b){const _bt=lang==="en"?"繁體中文":"English";if(b.textContent!==_bt)b.textContent=_bt}
+ if(lang==="en")walk(document.body)}
+const _confirm=window.confirm.bind(window);window.confirm=m=>_confirm(tr(m));
+const _alert=window.alert.bind(window);window.alert=m=>_alert(tr(m));
+const btn=document.createElement("button");btn.id="langBtn";btn.type="button";
+btn.onclick=()=>{lang=lang==="en"?"zh":"en";localStorage.setItem("river-lang",lang);if(lang==="zh"){location.reload()}else{render();apply()}};
+document.querySelector("header").appendChild(btn);
+let _obs,_applying=false;const _origApply=apply;apply=function(){if(_applying)return;_applying=true;if(_obs)_obs.disconnect();try{_origApply()}finally{_applying=false;if(_obs)_obs.observe(document.body,{childList:true,subtree:true,characterData:true})}};
+_obs=new MutationObserver(()=>{if(lang==="en")apply()});_obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+// Backend persistence: restore then autosave state changes.
+let lastSaved="";
+async function restore(){try{const r=await fetch("/api/state");if(!r.ok)return;const s=await r.json();
+ if(Array.isArray(s.cases))cases.splice(0,cases.length,...s.cases);
+ if(Array.isArray(s.logs))logs.splice(0,logs.length,...s.logs);
+ if(s.SLA)Object.assign(SLA,s.SLA);if(s.SLH)Object.assign(SLH,s.SLH);
+ if(typeof s.rain==="number")rain=s.rain;if(s.role)$("#role").value=s.role;
+ if(s.theme)document.documentElement.dataset.theme=s.theme;render();apply()}catch(e){}}
+async function save(){try{const s=JSON.stringify({cases,logs,SLA,SLH,rain,role:role(),theme:document.documentElement.dataset.theme||""});
+ if(s===lastSaved)return;lastSaved=s;await fetch("/api/state",{method:"PUT",headers:{"content-type":"application/json"},body:s})}catch(e){}}
+restore().then(()=>{apply();lastSaved=JSON.stringify({cases,logs,SLA,SLH,rain,role:role(),theme:document.documentElement.dataset.theme||""});setInterval(save,2000)});
+apply();
+})();
+</script>
+</body></html>

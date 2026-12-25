@@ -1,0 +1,59 @@
+# 河川智慧營運管理平台｜示範 / River Smart Operations Platform (Demo)
+
+[繁體中文](#繁體中文) | [English](#english)
+
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Rust](https://img.shields.io/badge/Rust-axum-orange.svg)
+![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/river-smart-platform)
+
+![Screenshot](docs/screenshot.png)
+
+## 繁體中文
+
+非官方示範平台，僅使用公開／合成資料，禁止輸入個人資料。創作者：HHHuang，MIT 授權。
+
+### 功能
+- 角色切換（巡檢員／調度人員／主管）與權限分頁：總覽、地圖工作台、案件管理、行動巡檢、七大業務、設施資產、風險與預測、聯合應變、稽核日誌、設定中心、資料流向
+- Leaflet 地圖：臺灣通用電子地圖（NLSC WMTS）、OpenStreetMap、水利署 WMS 疊圖；匯入政府開放資料 CSV/KML（WGS84 與 TWD97 TM2 座標自動判斷，本機解析）
+- 案件流程：AI 待確認、確認成案、派工、階段回報、結案驗證、逾期判讀（示範時限，未核定）
+- 行動巡檢通報與個資偵測阻擋、離線暫存模擬；降雨風險模擬與封閉建議流程
+- 稽核日誌、JSON 匯出／匯入、第三方資料流向清冊
+- 繁體中文／English 即時切換；後端 JSON 持久化（案件、日誌、設定自動存檔還原）
+
+### 架構
+Rust axum 單一服務，前端內嵌 binary，`127.0.0.1:8900`，systemd socket activation＋閒置 600 秒自動停，mimalloc 全域分配器（`--no-default-features` 可關閉；unit 已設 `MIMALLOC_ARENA_EAGER_COMMIT=0`、`MIMALLOC_PURGE_DELAY=0`）。
+API：`GET /api/health`、`GET/PUT/DELETE /api/state`（上限 10MB、結構驗證、原子寫入，存 `data/state.json`）。
+
+### 一行啟動
+```bash
+cargo run --release   # 開啟 http://127.0.0.1:8900
+```
+或下載 Release binary 後直接執行。systemd 範例見 `systemd/`。
+
+### 限制
+僅綁本機、無登入驗證，對外需自行加反向代理與驗證；Leaflet 與圖磚走 CDN 需網路；AI 僅提供辨識、分級與建議，封閉、警示、派工、結案均由授權人員確認；示範時限非機關規定。
+
+## English
+
+Unofficial demo platform using public/synthetic data only; do not enter personal data. Creator: HHHuang, MIT License.
+
+### Features
+- Role switching (Inspector / Dispatcher / Supervisor) with permission-based pages: Overview, Map Workbench, Case Management, Mobile Patrol, Seven Services, Facility Assets, Risk & Forecast, Joint Response, Audit Log, Settings, Data Flow
+- Leaflet map: Taiwan Electronic Map (NLSC WMTS), OpenStreetMap, Water Resources Agency WMS overlay; import government open-data CSV/KML (WGS84 and TWD97 TM2 auto-detected, parsed locally)
+- Case workflow: AI pending confirmation, confirm, dispatch, phase reports, closure verification, overdue detection (demo time limits, not approved)
+- Mobile patrol reporting with personal-data detection/blocking and offline-queue simulation; rainfall-risk simulation and closure-recommendation flow
+- Audit log, JSON export/import, third-party data-flow register
+- Traditional Chinese / English instant switching; backend JSON persistence (cases, logs and settings auto-saved and restored)
+
+### Architecture
+Single Rust axum service with embedded frontend on `127.0.0.1:8900`, systemd socket activation with 600s idle auto-stop, mimalloc global allocator (disable with `--no-default-features`; units set `MIMALLOC_ARENA_EAGER_COMMIT=0` and `MIMALLOC_PURGE_DELAY=0`).
+API: `GET /api/health`, `GET/PUT/DELETE /api/state` (10MB cap, structure validation, atomic writes to `data/state.json`).
+
+### One-line start
+```bash
+cargo run --release   # open http://127.0.0.1:8900
+```
+Or download the Release binary and run it. See `systemd/` for unit examples.
+
+### Limitations
+Localhost only, no login; add your own reverse proxy and authentication for external use. Leaflet and map tiles need network access. AI provides identification, grading and recommendations only; closures, alerts, dispatch and closure are confirmed by authorized staff. Demo time limits are not agency rules.

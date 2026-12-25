@@ -1,0 +1,14 @@
+[Unit]
+Description=River Smart Operations Platform (Rust)
+After=network.target
+
+[Service]
+Environment=MIMALLOC_ARENA_EAGER_COMMIT=0
+Environment=MIMALLOC_PURGE_DELAY=0
+Environment=IDLE_TIMEOUT_SECS=600
+WorkingDirectory=%h/projects/river-smart-platform
+ExecStart=%h/projects/river-smart-platform/target/release/river-smart-platform
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

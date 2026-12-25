@@ -1,0 +1,23 @@
+[package]
+name = "river-smart-platform"
+version = "1.0.0"
+edition = "2021"
+description = "河川智慧營運管理平台示範 / River Smart Operations Platform demo: Rust axum, bilingual UI, backend JSON persistence"
+license = "MIT"
+
+[features]
+default = ["mimalloc"]
+mimalloc = ["dep:mimalloc"]
+
+[dependencies]
+mimalloc = { version = "0.1", optional = true, default-features = false }
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

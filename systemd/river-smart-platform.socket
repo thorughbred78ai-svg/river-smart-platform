@@ -1,0 +1,8 @@
+[Unit]
+Description=river-smart-platform socket
+
+[Socket]
+ListenStream=127.0.0.1:8900
+
+[Install]
+WantedBy=sockets.target
