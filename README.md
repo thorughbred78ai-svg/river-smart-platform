@@ -1,3 +1,19 @@
+# River Smart Platform — Patrols, cases and risk on one map
+
+> **Pain point:** River management is split across patrol logs and case files. This demo unifies map, cases, patrol and risk in bilingual Rust.
+
+[English](#english) | [繁體中文](#zh-tw)
+
+**One-line install:** `git clone https://github.com/thorughbred78ai-svg/river-smart-platform && cd river-smart-platform && cargo run --release → http://127.0.0.1:8900`
+
+![screenshot](docs/screenshot.png)
+
+**Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
+
+---
+
+<a id="zh-tw"></a>
+
 # 河川智慧營運管理平台｜示範 / River Smart Operations Platform (Demo)
 
 [繁體中文](#繁體中文) | [English](#english)
