@@ -6,7 +6,7 @@
 - 本機服務預設綁定 `127.0.0.1`；使用者輸入資料只存本機（若有）。
 - 外部連線（依原始碼實際 endpoint 盤點）：
 - `api.telegram.org`
-- `cdnjs.cloudflare.com`
+- `unpkg.com`
 - `data.gov.tw`
 - `img.shields.io`
 - `maps.wra.gov.tw`
@@ -20,7 +20,7 @@
 - Local service binds `127.0.0.1` by default; user input is stored locally only (if at all).
 - External connections (inventoried from actual endpoints in source):
 - `api.telegram.org`
-- `cdnjs.cloudflare.com`
+- `unpkg.com`
 - `data.gov.tw`
 - `img.shields.io`
 - `maps.wra.gov.tw`

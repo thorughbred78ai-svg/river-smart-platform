@@ -30,7 +30,7 @@
 
 ### 功能
 - 角色切換（巡檢員／調度人員／主管）與權限分頁：總覽、地圖工作台、案件管理、行動巡檢、七大業務、設施資產、風險與預測、聯合應變、稽核日誌、設定中心、資料流向
-- Leaflet 地圖：臺灣通用電子地圖（NLSC WMTS）、OpenStreetMap、水利署 WMS 疊圖；匯入政府開放資料 CSV/KML（WGS84 與 TWD97 TM2 座標自動判斷，本機解析）
+- MapLibre GL JS 地圖：臺灣通用電子地圖（NLSC WMTS）、OpenStreetMap、水利署 WMS 疊圖；匯入政府開放資料 CSV/KML（WGS84 與 TWD97 TM2 座標自動判斷，本機解析）
 - 案件流程：AI 待確認、確認成案、派工、階段回報、結案驗證、逾期判讀（示範時限，未核定）
 - 行動巡檢通報與個資偵測阻擋、離線暫存模擬；降雨風險模擬與封閉建議流程
 - 稽核日誌、JSON 匯出／匯入、第三方資料流向清冊
@@ -47,7 +47,7 @@ cargo run --release   # 開啟 http://127.0.0.1:8900
 或下載 Release binary 後直接執行。systemd 範例見 `systemd/`。
 
 ### 限制
-僅綁本機、無登入驗證，對外需自行加反向代理與驗證；Leaflet 與圖磚走 CDN 需網路；AI 僅提供辨識、分級與建議，封閉、警示、派工、結案均由授權人員確認；示範時限非機關規定。
+僅綁本機、無登入驗證，對外需自行加反向代理與驗證；MapLibre GL JS 與圖磚走 CDN 需網路；AI 僅提供辨識、分級與建議，封閉、警示、派工、結案均由授權人員確認；示範時限非機關規定。
 
 ## Telegram 查詢與推播範例
 
@@ -59,7 +59,7 @@ Unofficial demo platform using public/synthetic data only; do not enter personal
 
 ### Features
 - Role switching (Inspector / Dispatcher / Supervisor) with permission-based pages: Overview, Map Workbench, Case Management, Mobile Patrol, Seven Services, Facility Assets, Risk & Forecast, Joint Response, Audit Log, Settings, Data Flow
-- Leaflet map: Taiwan Electronic Map (NLSC WMTS), OpenStreetMap, Water Resources Agency WMS overlay; import government open-data CSV/KML (WGS84 and TWD97 TM2 auto-detected, parsed locally)
+- MapLibre GL JS map: Taiwan Electronic Map (NLSC WMTS), OpenStreetMap, Water Resources Agency WMS overlay; import government open-data CSV/KML (WGS84 and TWD97 TM2 auto-detected, parsed locally)
 - Case workflow: AI pending confirmation, confirm, dispatch, phase reports, closure verification, overdue detection (demo time limits, not approved)
 - Mobile patrol reporting with personal-data detection/blocking and offline-queue simulation; rainfall-risk simulation and closure-recommendation flow
 - Audit log, JSON export/import, third-party data-flow register
@@ -76,7 +76,7 @@ cargo run --release   # open http://127.0.0.1:8900
 Or download the Release binary and run it. See `systemd/` for unit examples.
 
 ### Limitations
-Localhost only, no login; add your own reverse proxy and authentication for external use. Leaflet and map tiles need network access. AI provides identification, grading and recommendations only; closures, alerts, dispatch and closure are confirmed by authorized staff. Demo time limits are not agency rules.
+Localhost only, no login; add your own reverse proxy and authentication for external use. MapLibre GL JS and map tiles need network access. AI provides identification, grading and recommendations only; closures, alerts, dispatch and closure are confirmed by authorized staff. Demo time limits are not agency rules.
 
 ## Telegram query & push example
 
@@ -98,3 +98,8 @@ Localhost only, no login; add your own reverse proxy and authentication for exte
 - 台灣水資源開放系列入口 / Taiwan Water Open Series portal: https://github.com/thorughbred78ai-svg/taiwan-water-open-series
 - 全部公開專案 / All public projects: https://github.com/thorughbred78ai-svg?tab=repositories
 - 創作者 / Creator: HHHuang（MIT License）
+
+## 地圖引擎 / Map engine
+
+- 繁體中文：互動地圖使用 MapLibre GL JS 4.7.1 與 OpenFreeMap 向量圖磚（OpenStreetMap 資料）；NLSC 臺灣通用電子地圖與 WMS 疊圖仍可切換。縮放、拖曳、popup 與搜尋行為維持不變；無資料或無法判讀時不標示安全。
+- English: Interactive maps use MapLibre GL JS 4.7.1 with OpenFreeMap vector tiles (OpenStreetMap data); NLSC e-Map raster and WMS overlays remain switchable. Zoom, pan, popups and search are preserved; missing or cannot-judge data is never shown as safe.
