@@ -1,4 +1,4 @@
-# River Smart Platform — Patrols, cases and risk on one map
+# Taiwan River Smart Platform — Patrols, cases and risk on one map
 
 > **Pain point:** River management is split across patrol logs and case files. This demo unifies map, cases, patrol and risk in bilingual Rust.
 
