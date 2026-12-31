@@ -73,6 +73,7 @@ async fn delete_state() -> impl IntoResponse {
 // Start/stop toggles only this service's AI gate (shared Ollama untouched).
 // Load/temperature: >=90C defers, >=85C downshifts (see ai_status.rs);
 // unreadable load/temperature is cannot_judge, never "idle/safe".
+mod inspection;
 mod ai_status;
 static AI_GATE: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(true);
@@ -103,7 +104,7 @@ async fn evidence_h() -> axum::Json<serde_json::Value> {
 
 #[tokio::main]
 async fn main() {
-    let app = Router::new().route("/api/ai/status", axum::routing::get(ai_status_h)).route("/api/ai/start", axum::routing::post(ai_start_h)).route("/api/ai/stop", axum::routing::post(ai_stop_h)).route("/api/evidence", axum::routing::get(evidence_h))
+    let app = Router::new().route("/api/ai/status", axum::routing::get(ai_status_h)).route("/api/ai/start", axum::routing::post(ai_start_h)).route("/api/ai/stop", axum::routing::post(ai_stop_h)).route("/api/evidence", axum::routing::get(evidence_h)).route("/api/inspection/assess", axum::routing::post(inspection::api_assess))
         .route("/", get(index))
         .route("/api/health", get(health))
         .route("/api/state", get(get_state).put(put_state).delete(delete_state));
