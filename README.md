@@ -1,5 +1,8 @@
 # Taiwan River Smart Platform — Patrols, cases and risk on one map
 
+> **Maintenance status: frozen / 維護狀態：凍結。** No new features; security/dependency fixes only. For active development see [taiwan-water-hub](https://github.com/thorughbred78ai-svg/taiwan-water-hub) (Taiwan Water Hub). 本專案已凍結新功能，僅修安全與依賴問題；現役開發請見 [taiwan-water-hub](https://github.com/thorughbred78ai-svg/taiwan-water-hub)。
+
+
 > **Pain point:** River management is split across patrol logs and case files. This demo unifies map, cases, patrol and risk in bilingual Rust.
 
 [English](#english) | [繁體中文](#zh-tw)
