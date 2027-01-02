@@ -21,7 +21,7 @@
 
 [繁體中文](#繁體中文) | [English](#english)
 
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Rust](https://img.shields.io/badge/Rust-axum-orange.svg)
 ![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/river-smart-platform)
 
@@ -29,7 +29,7 @@
 
 ## 繁體中文
 
-非官方示範平台，僅使用公開／合成資料，禁止輸入個人資料。創作者：HHHuang，MIT 授權。
+非官方示範平台，僅使用公開／合成資料，禁止輸入個人資料。創作者：HHHuang，MIT OR Apache-2.0 雙授權。
 
 ### 功能
 - 角色切換（巡檢員／調度人員／主管）與權限分頁：總覽、地圖工作台、案件管理、行動巡檢、七大業務、設施資產、風險與預測、聯合應變、稽核日誌、設定中心、資料流向
