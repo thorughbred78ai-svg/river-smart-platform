@@ -1,6 +1,6 @@
 [package]
 name = "river-smart-platform"
-version = "1.1.1"
+version = "1.2.0"
 edition = "2021"
 description = "河川智慧營運管理平台示範 / River Smart Operations Platform demo: Rust axum, bilingual UI, backend JSON persistence"
 license = "MIT OR Apache-2.0"
